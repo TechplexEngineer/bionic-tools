@@ -55,5 +55,10 @@ export const routes = [
         title: 'Match Post Template',
         description: 'Tool to generate match post templates.',
         link: '/matchposttemplate'
+    },
+    {
+        title: 'NERD Logo',
+        description: 'Download the NERD logo with the current year.',
+        link: '/nerdlogo'
     }
 ];
