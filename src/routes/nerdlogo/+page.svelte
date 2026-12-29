@@ -6,8 +6,15 @@
 	const PNG_WIDTH = 2400;
 	const PNG_HEIGHT = Math.round((PNG_WIDTH * LOGO_HEIGHT) / LOGO_WIDTH);
 
-	const year = new Date().getFullYear();
-	const variants: { background: LogoBackground; title: string; svg: string }[] = [
+	const currentYear = new Date().getFullYear();
+	let yearInput: number | null = currentYear; // null while the field is empty
+	let year = currentYear; // last valid year entered
+
+	$: yearIsValid = yearInput !== null && /^[1-9]\d{3}$/.test(String(yearInput));
+	$: if (yearInput !== null && yearIsValid) year = yearInput;
+
+	let variants: { background: LogoBackground; title: string; svg: string }[];
+	$: variants = [
 		{
 			background: 'transparent',
 			title: 'Transparent background',
@@ -20,7 +27,7 @@
 
 	const toDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
-	function save(blob: Blob, background: LogoBackground, extension: string) {
+	function save(blob: Blob, year: number, background: LogoBackground, extension: string) {
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement('a');
 		link.href = url;
@@ -30,11 +37,12 @@
 	}
 
 	function downloadSvg(svg: string, background: LogoBackground) {
-		save(new Blob([svg], { type: 'image/svg+xml' }), background, 'svg');
+		save(new Blob([svg], { type: 'image/svg+xml' }), year, background, 'svg');
 	}
 
 	async function downloadPng(svg: string, background: LogoBackground) {
 		error = '';
+		const pngYear = year; // the field may change while the image renders
 		try {
 			const image = new Image();
 			// Rasterize at full size, some browsers otherwise scale up a small bitmap
@@ -57,7 +65,7 @@
 
 			const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
 			if (!blob) throw new Error('Could not encode the PNG');
-			save(blob, background, 'png');
+			save(blob, pngYear, background, 'png');
 		} catch (e) {
 			error = `PNG download failed: ${e instanceof Error ? e.message : e}`;
 		}
@@ -68,7 +76,32 @@
 
 <div class="container mt-4">
 	<h1>NERD Logo {year}</h1>
-	<p>Download the New England Robotics Derby logo for the current year.</p>
+	<p>Download the New England Robotics Derby logo for any year.</p>
+
+	<div class="mb-4">
+		<label class="form-label" for="year">Year</label>
+		<div class="d-flex gap-2">
+			<input
+				id="year"
+				class="form-control year"
+				class:is-invalid={!yearIsValid}
+				type="number"
+				min="1000"
+				max="9999"
+				step="1"
+				aria-describedby="year-error"
+				bind:value={yearInput}
+			/>
+			{#if yearInput !== currentYear}
+				<button class="btn btn-outline-secondary" on:click={() => (yearInput = currentYear)}>
+					Reset to {currentYear}
+				</button>
+			{/if}
+		</div>
+		<div id="year-error" class="text-danger small mt-1" aria-live="polite">
+			{#if !yearIsValid}Enter a four digit year.{/if}
+		</div>
+	</div>
 
 	{#if error}
 		<div class="alert alert-danger" role="alert">{error}</div>
@@ -83,10 +116,18 @@
 					</div>
 					<div class="card-body">
 						<h2 class="card-title h5">{title}</h2>
-						<button class="btn btn-primary" on:click={() => downloadPng(svg, background)}>
+						<button
+							class="btn btn-primary"
+							disabled={!yearIsValid}
+							on:click={() => downloadPng(svg, background)}
+						>
 							Download PNG
 						</button>
-						<button class="btn btn-outline-primary" on:click={() => downloadSvg(svg, background)}>
+						<button
+							class="btn btn-outline-primary"
+							disabled={!yearIsValid}
+							on:click={() => downloadSvg(svg, background)}
+						>
 							Download SVG
 						</button>
 					</div>
@@ -97,6 +138,9 @@
 </div>
 
 <style>
+	.year {
+		width: 8rem;
+	}
 	.preview {
 		overflow: hidden;
 	}

@@ -58,7 +58,7 @@ export const routes = [
     },
     {
         title: 'NERD Logo',
-        description: 'Download the NERD logo with the current year.',
+        description: 'Download the NERD logo for any year.',
         link: '/nerdlogo'
     }
 ];
