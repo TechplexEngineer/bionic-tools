@@ -1,11 +1,15 @@
 <script lang="ts">
 	import Navbar from '$lib/Navbar.svelte';
+	import FirstLinks from './FirstLinks.svelte';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
 
-	const currentYear = data.currentYear;
-	const availableYears = Array.from({ length: currentYear - 2021 }, (_, i) => currentYear - i);
+	const FIRST_YEAR = 2022;
+	$: availableYears = Array.from(
+		{ length: data.latestYear - FIRST_YEAR + 1 },
+		(_, i) => data.latestYear - i
+	);
 
 	function formatDateRange(startDate: string, endDate: string) {
 		if (!startDate) return 'TBD';
@@ -92,6 +96,7 @@
 										</p>
 									{/if}
 									<span class="badge {getStatusBadgeClass(event)}">{getStatusLabel(event)}</span>
+									<div class="mt-3"><FirstLinks {event} /></div>
 								</div>
 								<div class="card-footer">
 									<a href="/event/{event.key}" class="btn btn-primary btn-sm">View Event</a>
@@ -140,6 +145,7 @@
 										</p>
 									{/if}
 									<span class="badge {getStatusBadgeClass(event)}">{getStatusLabel(event)}</span>
+									<div class="mt-3"><FirstLinks {event} /></div>
 								</div>
 								<div class="card-footer bg-light">
 									<a href="/event/{event.key}" class="btn btn-outline-primary btn-sm"

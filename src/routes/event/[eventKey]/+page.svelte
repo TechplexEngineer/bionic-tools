@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import Navbar from '$lib/Navbar.svelte';
+	import FirstLinks from '../FirstLinks.svelte';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -150,6 +151,7 @@
 			{/if}
 
 			<div class="mt-3 d-flex flex-column gap-2">
+				<FirstLinks event={data.eventDetails} />
 				{#if data.eventDetails?.webcasts && data.eventDetails.webcasts.length > 0}
 					{#each data.eventDetails.webcasts as webcast, i}
 						{@const url = resolveWebcast(webcast)}
